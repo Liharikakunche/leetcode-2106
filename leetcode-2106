@@ -1,0 +1,38 @@
+class Solution(object):
+    def maxTotalFruits(self, fruits, startPos, k):
+        """
+        :type fruits: List[List[int]]
+        :type startPos: int
+        :type k: int
+        :rtype: int
+        """
+        
+        n = len(fruits)
+        positions = [pos for pos, _ in fruits]
+        prefix_sum = [0] * (n + 1)
+
+        for i in range(n):
+            prefix_sum[i + 1] = prefix_sum[i] + fruits[i][1]
+
+        max_fruits = 0
+        left = 0
+
+        for right in range(n):
+            pos_l = positions[left]
+            pos_r = positions[right]
+
+            cost = (pos_r - pos_l) + min(abs(startPos - pos_l), abs(startPos - pos_r))
+
+            # shrink window until cost is valid
+            while left <= right and cost > k:
+                left += 1
+                if left > right:
+                    break
+                pos_l = positions[left]
+                cost = (pos_r - pos_l) + min(abs(startPos - pos_l), abs(startPos - pos_r))
+
+            if left <= right:
+                current_fruits = prefix_sum[right + 1] - prefix_sum[left]
+                max_fruits = max(max_fruits, current_fruits)
+
+        return max_fruits
